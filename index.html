@@ -7,6 +7,7 @@
       input[type="checkbox"] {
         -webkit-appearance: checkbox;
       }
+
       /*Mobile fix*/
       @media (max-width: 600px) {
         .elementor-row.display-block-class {
@@ -283,7 +284,7 @@
                         </div>
                         <div style="margin-left: 20px">
                           <label for="taxExemption"
-                            >Take into account tax-free minimum ( € 654 Monthly)
+                            >Take into account tax-free minimum ( € 700 Monthly)
                           </label>
                         </div>
                       </div>
@@ -471,13 +472,13 @@
     }
 
     function calculate() {
-      let income_tax_percentage = 0.22;
-      let pension_percentage = 0.02;
-      let social_tax_percentage = 0.33;
-      let unemployment_insurance_percentage_employer = 0.008;
-      let unemployment_insurance_percentage_employee = 0.016;
-      let service_percentage = 0.019;
-      let vat_percentage = 0.22;
+      let income_tax_percentage = 0.22; // 22%
+      let pension_percentage = 0.02; // 2%
+      let social_tax_percentage = 0.33; // 33%
+      let unemployment_insurance_percentage_employer = 0.008; // 0.8%
+      let unemployment_insurance_percentage_employee = 0.016; // 1.6%
+      let service_percentage = 0.019; // 1.9%
+      let vat_percentage = 0.22; // 22%
 
       let invoiceType = document.getElementById("sumBasedOn").value;
       let invoiceAmount = document.getElementById("totalInvoiceAmount").value;
@@ -532,39 +533,24 @@
           if (isPension) {
             // If pension and tax exemption are checked
             gross_salary =
-              salaryAmount < 654 // Gross amount is less than 678, which means no income tax calculated
+              salaryAmount < 700 // Gross amount is less than 700, which means no income tax calculated
                 ? salaryAmount / 0.964
-                : salaryAmount > 654 && salaryAmount < 1045.43208 // 678 < Gross salary < 1200 (Whole tax exemption of 654€)
-                ? (salaryAmount - 143.88) / 0.7519188676492047
-                : salaryAmount > 1045.43208 && salaryAmount < 1579 // 1200 < Gross salary < 2100 (Tax exemption is calculated by a formula)
-                ? (salaryAmount - 335.72088) / 0.59205
-                : salaryAmount / 0.75192; // Gross salary > 2100 (No tax exemption)
+                : (salaryAmount - 154) / 0.75192; // Gross salary > 700
           } else {
             // If tax exemption is checked but pension unchecked
             gross_salary =
-              salaryAmount < 654 // Gross amount is less than 664, which means no income tax calculated
+              salaryAmount < 700 // Gross amount is less than 700, which means no income tax calculated
                 ? salaryAmount / 0.984
-                : salaryAmount > 654 && salaryAmount < 1065 // 664 < Gross salary < 1200 (Whole tax exemption of 654€)
-                ? (salaryAmount - 143.88) / 0.76752
-                : salaryAmount >= 1065 && salaryAmount <= 1611 // 1200 < Gross salary < 2100 (Tax exemption is calculated by a formula)
-                ? (salaryAmount - 335.72088) / 0.60765
-                : salaryAmount / 0.76752; // Gross salary > 2100 (No tax exemption)
+                : (salaryAmount - 154) / 0.76752; // Gross salary > 700
           }
 
-          tax_exemption =
-            gross_salary > 2100
-              ? 0
-              : gross_salary < 1200
-              ? 654
-              : gross_salary < 654
-              ? 0
-              : 654 - 0.72667 * (gross_salary - 1200);
+          tax_exemption = gross_salary >= 700 ? 700 : gross_salary;
         } else {
           // If tax exemption is unchecked
           tax_exemption = 0;
           gross_salary = isPension
-            ? salaryAmount / 0.7519224840343537
-            : salaryAmount / 0.7675191080185191;
+            ? salaryAmount / 0.75192
+            : salaryAmount / 0.76752;
         }
 
         pension = isPension ? gross_salary * pension_percentage : 0;
@@ -617,12 +603,7 @@
           gross_salary - pension - unemployment_insurance_employee;
 
         if (isTaxExempt) {
-          let tax_exemption =
-            gross_salary > 2100
-              ? 0
-              : gross_salary < 1200
-              ? 654
-              : 654 - 0.72667 * (gross_salary - 1200);
+          let tax_exemption = gross_salary > 700 ? 700 : taxable_income;
 
           income_tax =
             taxable_income > tax_exemption
